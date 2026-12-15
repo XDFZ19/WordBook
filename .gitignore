@@ -1,0 +1,10 @@
+# 依赖与缓存（运行期生成，不入库）
+node_modules/
+
+# 浏览器本地数据导出
+*.json.bak
+
+# 系统文件
+Thumbs.db
+Desktop.ini
+.DS_Store

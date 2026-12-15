@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07A87D">
+<title>单词簿 · WordBook</title>
+<link rel="icon" href="assets/icon.ico">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo-badge">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v15a1.5 1.5 0 0 1-1.5 1.5H6A2 2 0 0 1 4 19.5V5z" fill="#fff" opacity=".95"/>
+        <path d="M8 3v14.5a1.5 1.5 0 0 1-1.5 1.5H4V5a2 2 0 0 1 2-2h2z" fill="#07A87D"/>
+        <path d="M8.5 7h7M8.5 10h7M8.5 13h5" stroke="#07A87D" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <span>单词簿</span><em>WordBook</em>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="st-total">0</b><i>总词数</i></div>
+    <div class="stat"><b id="st-mastered">0</b><i>已掌握</i></div>
+    <div class="stat"><b id="st-due">0</b><i>待复习</i></div>
+    <div class="bar"><div id="st-bar" class="bar-in"></div></div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-view="import" class="active">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4v10m0 0l-3.5-3.5M12 14l3.5-3.5M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    导入
+  </button>
+  <button data-view="list">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 6h11M8 12h11M8 18h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="4.4" cy="6" r="1.25" fill="currentColor"/><circle cx="4.4" cy="12" r="1.25" fill="currentColor"/><circle cx="4.4" cy="18" r="1.25" fill="currentColor"/></svg>
+    单词列表
+  </button>
+  <button data-view="learn">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 13.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    学习
+  </button>
+  <button data-view="test">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.6 12.3l2.3 2.3 4.6-5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    测试
+  </button>
+  <button data-view="review">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    复习
+  </button>
+</nav>
+
+<main>
+
+  <!-- ============ 导入 ============ -->
+  <section id="view-import" class="view active">
+    <div class="card panel">
+      <div class="seg">
+        <button id="seg-text" class="seg-btn active">文本输入</button>
+        <button id="seg-ocr" class="seg-btn">图片识别</button>
+      </div>
+
+      <div id="pane-text" class="pane">
+        <p class="hint">粘贴一段英文文章，或输入用空格、逗号、换行分隔的单词，程序会自动去重并过滤常见虚词。</p>
+        <textarea id="text-input" rows="8" placeholder="例如：The city has made great progress in reducing air pollution and ozone emissions."></textarea>
+        <div class="btn-row">
+          <button class="btn ghost" id="btn-sample">试一试示例词</button>
+          <button class="btn primary" id="btn-parse">解析单词</button>
+        </div>
+      </div>
+
+      <div id="pane-ocr" class="pane" hidden>
+        <p class="hint">上传或拖入包含英文单词的图片（截图、书页、板书照片均可），自动识别其中的单词。首次使用需联网下载识别组件（约十几 MB）。</p>
+        <div id="dropzone" class="dropzone">
+          <input type="file" id="ocr-file" accept="image/*" hidden>
+          <span class="dz-ico">
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="#05916B" stroke-width="1.8"/>
+              <circle cx="9" cy="10.5" r="1.8" fill="#05916B"/>
+              <path d="M4.5 17l4.6-4.6a1.2 1.2 0 0 1 1.7 0L16 17.6M14.6 15.2l1.3-1.3a1.2 1.2 0 0 1 1.7 0l2.4 2.4" fill="none" stroke="#05916B" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <p>点击选择图片，或拖拽到此处</p>
+        </div>
+        <div id="ocr-status" class="ocr-status" hidden>
+          <span id="ocr-status-text">识别中…</span>
+          <div class="bar"><div id="ocr-bar" class="bar-in"></div></div>
+        </div>
+      </div>
+
+      <div id="extract-box" hidden>
+        <h3>识别到的单词 <span id="ex-count"></span></h3>
+        <p class="hint">点 × 可移除不需要的单词，然后添加到单词簿。</p>
+        <div id="extract-list" class="chips"></div>
+        <div class="btn-row">
+          <button class="btn ghost" id="btn-clear-extract">清空</button>
+          <button class="btn primary" id="btn-add-words">添加到单词簿</button>
+        </div>
+      </div>
+
+      <div class="preset">
+        <span class="preset-ico">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6.5 4.5h9.5a2 2 0 0 1 2 2v13l-5.75-3.2L6.5 19.5v-13a2 2 0 0 1 0-2z" fill="none" stroke="#05916B" stroke-width="1.7" stroke-linejoin="round"/><path d="M11.5 9h4" fill="none" stroke="#05916B" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <div class="preset-info">
+          <b>内置词库：大学英语四 / 六级词汇</b>
+          <span>共 3920 个核心词（含中文释义与音标），一键导入即可开始学习，无需联网查询；与已有单词自动合并去重。</span>
+        </div>
+        <button class="btn primary sm" id="btn-cet-import">一键导入</button>
+      </div>
+      <div class="preset preset-flex">
+        <span class="preset-ico">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#05916B" stroke-width="1.7"/><path d="M3.8 12.5h16.4M12 3.7c2.5 2.4 3.9 5.1 3.9 8.3S14.5 17.9 12 20.5c-2.5-2.6-3.9-5.2-3.9-8.5S9.5 6.3 12 3.7z" fill="none" stroke="#05916B" stroke-width="1.5"/></svg>
+        </span>
+        <div class="preset-info">
+          <b>内置词库：雅思（IELTS）核心词汇</b>
+          <span>共 3555 个核心词（含中文释义与音标），已按词频难度分为 基础 / 进阶 / 高阶 / 挑战 四档，可选整库导入或只导入某一档；与已有单词自动合并去重。</span>
+        </div>
+        <div class="tier-row" id="ielts-tiers"></div>
+        <button class="btn primary sm" id="btn-ielts-import">一键导入</button>
+      </div>
+
+      <details class="faq">
+        <summary>使用说明</summary>
+        <ol>
+          <li>想直接背考纲单词：四六级核心词库（约 3900 词）点击「一键导入」即可；雅思核心词库（约 3600 词）已按词频难度分为 基础 / 进阶 / 高阶 / 挑战 四档，可整库导入或点选某一档分批导入，均自带中文释义与音标。</li>
+          <li>两种导入方式都可得到单词列表，确认后点击「添加到单词簿」，程序会联网查询音标、中文释义与例句并自动缓存。</li>
+          <li>「学习」以卡片逐词记忆：听发音、点「显示释义」，再按掌握程度点击「认识 / 不认识」；累计答对 3 次的词标记为已掌握。已经会了的词可直接点「已会，标为掌握并跳过」。快捷键：1=不认识，2=认识。</li>
+          <li>学习卡片会为每个单词自动配一张联想图片（在线图库，按单词样式搜索），配图按词缓存到本地；配不到图的词自动隐藏图片区，不影响学习。</li>
+          <li>已掌握的词不会再出现在学习、复习和测试中；单词列表里每个词都有「标掌握 / 取消掌握」按钮，可随时手动标记或撤销。</li>
+          <li>「测试」为四选一选择题，分两种题型：词汇测试（从未掌握且有释义的单词中出题，可切换英译中 / 中译英，错词一键加入复习）；语法测试（内置 206 道经典考点题，覆盖时态、虚拟语气、各类从句等）。每道题作答后立即显示解析，看完点「下一题」继续。</li>
+          <li>「复习」按到期时间安排：不认识或答错的词约 10 分钟后再次出现，答对的词间隔逐渐拉长。</li>
+          <li>单词与进度保存在浏览器本地；可在「单词列表」中导出 / 导入 JSON 备份。发音优先使用在线音频，不可用时自动改用浏览器本地语音合成（可离线）。</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ 单词列表 ============ -->
+  <section id="view-list" class="view">
+    <div class="card panel">
+      <div class="list-tools">
+        <input type="search" id="list-search" placeholder="搜索单词…">
+        <select id="list-filter">
+          <option value="all">全部状态</option>
+          <option value="new">新词</option>
+          <option value="learning">学习中</option>
+          <option value="mastered">已掌握</option>
+          <option value="empty">暂无释义</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="btn ghost sm" id="btn-export">导出备份</button>
+        <button class="btn ghost sm" id="btn-import-json">导入备份</button>
+        <input type="file" id="import-json-file" accept=".json,application/json" hidden>
+        <button class="btn ghost sm danger" id="btn-clear-all">清空全部</button>
+      </div>
+      <div id="list-table" class="list-table"></div>
+    </div>
+  </section>
+
+  <!-- ============ 学习 ============ -->
+  <section id="view-learn" class="view">
+    <div class="stage" id="learn-stage"></div>
+  </section>
+
+  <!-- ============ 测试 ============ -->
+  <section id="view-test" class="view">
+    <div class="stage" id="test-stage"></div>
+  </section>
+
+  <!-- ============ 复习 ============ -->
+  <section id="view-review" class="view">
+    <div class="stage" id="review-stage"></div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="src/wordlogic.js"></script>
+<script src="src/demo-data.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
